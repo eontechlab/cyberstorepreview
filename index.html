@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login • CyberStore</title>
+  <link rel="shortcut icon" type="imagex/png" href="./imagens/logocyber.png">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 50%, #0f0f0f 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 15s ease infinite;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 0, 79, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 0, 79, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 450px;
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .box {
+      background: rgba(26, 26, 26, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 
+        0 0 30px rgba(255, 0, 79, 0.3),
+        0 8px 32px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 0, 79, 0.2);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 0, 79, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .box:hover::before {
+      left: 100%;
+    }
+
+    .box:hover {
+      transform: translateY(-5px);
+      box-shadow: 
+        0 0 40px rgba(255, 0, 79, 0.4),
+        0 12px 40px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 0, 79, 0.4);
+    }
+
+    /* Sistema de Abas */
+    .tabs {
+      display: flex;
+      background: rgba(18, 18, 18, 0.5);
+      border-radius: 20px 20px 0 0;
+      padding: 5px;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 0, 79, 0.2);
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 15px 20px;
+      background: transparent;
+      border: none;
+      color: #666;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      position: relative;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .tab-button:hover {
+      color: #aaa;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-button.active {
+      color: #ff004f;
+      background: rgba(255, 0, 79, 0.1);
+    }
+
+    .tab-button.active::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #ff004f, transparent);
+      border-radius: 2px;
+      animation: tabIndicator 0.3s ease;
+    }
+
+    @keyframes tabIndicator {
+      from {
+        width: 0;
+        opacity: 0;
+      }
+      to {
+        width: 60%;
+        opacity: 1;
+      }
+    }
+
+    .tab-content {
+      display: none;
+      padding: 40px;
+      animation: fadeInTab 0.4s ease;
+    }
+
+    @keyframes fadeInTab {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .logo img {
+      height: 80px;
+      filter: drop-shadow(0 0 10px rgba(255, 0, 79, 0.5));
+    }
+
+    h1 {
+      margin: 0 0 30px 0;
+      text-align: center;
+      color: #ff004f;
+      font-size: 28px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 20px rgba(255, 0, 79, 0.5);
+      position: relative;
+      padding-bottom: 15px;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #ff004f, transparent);
+      border-radius: 2px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+      font-size: 18px;
+      pointer-events: none;
+      transition: color 0.3s;
+    }
+
+    .input-group:focus-within .input-icon {
+      color: #ff004f;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 14px 14px 45px;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: rgba(18, 18, 18, 0.8);
+      color: #fff;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    input::placeholder {
+      color: #666;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #ff004f;
+      background: rgba(18, 18, 18, 1);
+      box-shadow: 0 0 15px rgba(255, 0, 79, 0.3);
+    }
+
+    input.error {
+      border-color: #ff004f;
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    input.success {
+      border-color: #00aa00;
+    }
+
+    .error-message {
+      color: #ff004f;
+      font-size: 12px;
+      margin-top: 5px;
+      margin-left: 5px;
+      display: none;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #ff004f, #ff3366);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(255, 0, 79, 0.3);
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 0, 79, 0.4);
+      background: linear-gradient(135deg, #ff3366, #ff6699);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn.loading {
+      pointer-events: none;
+    }
+
+    .btn.loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      top: 50%;
+      left: 50%;
+      margin-left: -10px;
+      margin-top: -10px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn.success {
+      background: linear-gradient(135deg, #00aa00, #00cc00);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 5px;
+      transition: color 0.3s;
+    }
+
+    .password-toggle:hover {
+      color: #ff004f;
+    }
+
+    .success-message {
+      background: rgba(0, 170, 0, 0.2);
+      border: 1px solid #00aa00;
+      color: #00ff00;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+      display: none;
+      animation: fadeIn 0.3s;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .links {
+      margin-top: 30px;
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .links a {
+      color: #aaa;
+      text-decoration: none;
+      margin: 0 10px;
+      font-size: 14px;
+      transition: all 0.3s;
+      position: relative;
+      display: inline-block;
+    }
+
+    .links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #ff004f;
+      transition: width 0.3s;
+    }
+
+    .links a:hover {
+      color: #ff004f;
+    }
+
+    .links a:hover::after {
+      width: 100%;
+    }
+
+    .footer-links {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(26, 26, 26, 0.9);
+      padding: 15px 30px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 0, 79, 0.2);
+      z-index: 10;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        max-width: 100%;
+      }
+      
+      .tab-content {
+        padding: 30px 20px;
+      }
+
+      .footer-links {
+        bottom: 10px;
+        padding: 12px 20px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="box">
+      <!-- Sistema de Abas -->
+      <div class="tabs">
+        <button class="tab-button active" onclick="switchTab('login')">
+          🔐 Entrar
+        </button>
+        <button class="tab-button" onclick="switchTab('register')">
+          ✨ Cadastrar
+        </button>
+      </div>
+
+      <!-- Conteúdo da Aba de Login -->
+      <div id="loginTab" class="tab-content active">
+        <div class="logo">
+          <img src="./imagens/logocyber.png" alt="CyberStore">
+        </div>
+        <h1>Entrar</h1>
+        
+        <div class="input-group">
+          <span class="input-icon">📧</span>
+          <input id="loginEmail" type="email" placeholder="Seu email" autocomplete="email">
+        </div>
+        <div class="error-message" id="loginEmailError">Email inválido</div>
+        
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input id="loginPassword" type="password" placeholder="Sua senha" autocomplete="current-password">
+          <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">👁️</button>
+        </div>
+        <div class="error-message" id="loginPasswordError">Senha é obrigatória</div>
+        <div class="error-message" id="loginError"></div>
+        
+        <button class="btn" id="loginBtn" onclick="doLogin()">Entrar</button>
+        <div class="success-message" id="loginSuccess">✓ Login realizado com sucesso!</div>
+      </div>
+
+      <!-- Conteúdo da Aba de Cadastro -->
+      <div id="registerTab" class="tab-content">
+        <div class="logo">
+          <img src="./imagens/logocyber.png" alt="CyberStore">
+        </div>
+        <h1>Cadastrar</h1>
+        
+        <div class="input-group">
+          <span class="input-icon">👤</span>
+          <input id="regName" type="text" placeholder="Seu nome completo" autocomplete="name">
+        </div>
+        <div class="error-message" id="regNameError">Nome deve ter pelo menos 3 caracteres</div>
+        
+        <div class="input-group">
+          <span class="input-icon">📧</span>
+          <input id="regEmail" type="email" placeholder="Seu email" autocomplete="email">
+        </div>
+        <div class="error-message" id="regEmailError">Email inválido</div>
+        
+        <div class="input-group">
+          <span class="input-icon">🔒</span>
+          <input id="regPassword" type="password" placeholder="Sua senha (mínimo 6 caracteres)" autocomplete="new-password">
+          <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)">👁️</button>
+        </div>
+        <div class="error-message" id="regPasswordError">Senha deve ter pelo menos 6 caracteres</div>
+        <div class="error-message" id="registerError"></div>
+        
+        <button class="btn" id="registerBtn" onclick="doRegister()">Criar Conta</button>
+        <div class="success-message" id="registerSuccess">✓ Cadastro realizado com sucesso!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-links">
+    <a href="./paginas/painel-admin/index.html">Admin</a>
+    <a href="./site.html">Ir para a loja</a>
+  </div>
+
+  <script>
+    const apiBase = 'http://localhost:4000'
+
+    // Função para alternar entre abas
+    function switchTab(tabName) {
+      // Remove active de todas as abas e conteúdos
+      document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'))
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'))
+      
+      // Adiciona active na aba e conteúdo selecionados
+      if (tabName === 'login') {
+        document.querySelector('.tab-button:first-child').classList.add('active')
+        document.getElementById('loginTab').classList.add('active')
+        // Limpa erros ao trocar de aba
+        clearErrors('login')
+      } else {
+        document.querySelector('.tab-button:last-child').classList.add('active')
+        document.getElementById('registerTab').classList.add('active')
+        // Limpa erros ao trocar de aba
+        clearErrors('register')
+      }
+    }
+
+    function clearErrors(type) {
+      if (type === 'login') {
+        hideError('loginEmailError')
+        hideError('loginPasswordError')
+        hideError('loginError')
+        setInputState('loginEmail', '')
+        setInputState('loginPassword', '')
+        document.getElementById('loginSuccess').classList.remove('show')
+      } else {
+        hideError('regNameError')
+        hideError('regEmailError')
+        hideError('regPasswordError')
+        hideError('registerError')
+        setInputState('regName', '')
+        setInputState('regEmail', '')
+        setInputState('regPassword', '')
+        document.getElementById('registerSuccess').classList.remove('show')
+      }
+    }
+
+    function togglePassword(inputId, button) {
+      const input = document.getElementById(inputId)
+      if (input.type === 'password') {
+        input.type = 'text'
+        button.textContent = '🙈'
+      } else {
+        input.type = 'password'
+        button.textContent = '👁️'
+      }
+    }
+
+    function validateEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      return emailRegex.test(email)
+    }
+
+    function showError(elementId, message) {
+      const errorEl = document.getElementById(elementId)
+      if (errorEl) {
+        errorEl.textContent = message
+        errorEl.classList.add('show')
+      }
+    }
+
+    function hideError(elementId) {
+      const errorEl = document.getElementById(elementId)
+      if (errorEl) {
+        errorEl.classList.remove('show')
+      }
+    }
+
+    function setInputState(inputId, state) {
+      const input = document.getElementById(inputId)
+      if (input) {
+        input.classList.remove('error', 'success')
+        if (state === 'error') {
+          input.classList.add('error')
+        } else if (state === 'success') {
+          input.classList.add('success')
+        }
+      }
+    }
+
+    function setButtonLoading(buttonId, loading) {
+      const btn = document.getElementById(buttonId)
+      if (btn) {
+        if (loading) {
+          btn.disabled = true
+          btn.classList.add('loading')
+          btn.textContent = ''
+        } else {
+          btn.disabled = false
+          btn.classList.remove('loading')
+        }
+      }
+    }
+
+    function setButtonSuccess(buttonId, message) {
+      const btn = document.getElementById(buttonId)
+      if (btn) {
+        btn.classList.remove('loading')
+        btn.classList.add('success')
+        btn.textContent = message
+        btn.disabled = true
+      }
+    }
+
+    function resetButton(buttonId, originalText) {
+      const btn = document.getElementById(buttonId)
+      if (btn) {
+        btn.classList.remove('loading', 'success')
+        btn.textContent = originalText
+        btn.disabled = false
+      }
+    }
+
+    // Validação em tempo real
+    document.getElementById('loginEmail').addEventListener('blur', function() {
+      const email = this.value.trim()
+      if (email && !validateEmail(email)) {
+        setInputState('loginEmail', 'error')
+        showError('loginEmailError', 'Email inválido')
+      } else if (email) {
+        setInputState('loginEmail', 'success')
+        hideError('loginEmailError')
+      } else {
+        setInputState('loginEmail', '')
+        hideError('loginEmailError')
+      }
+    })
+
+    document.getElementById('loginPassword').addEventListener('blur', function() {
+      const password = this.value
+      if (!password) {
+        setInputState('loginPassword', 'error')
+        showError('loginPasswordError', 'Senha é obrigatória')
+      } else {
+        setInputState('loginPassword', 'success')
+        hideError('loginPasswordError')
+      }
+    })
+
+    document.getElementById('regName').addEventListener('blur', function() {
+      const name = this.value.trim()
+      if (name && name.length < 3) {
+        setInputState('regName', 'error')
+        showError('regNameError', 'Nome deve ter pelo menos 3 caracteres')
+      } else if (name) {
+        setInputState('regName', 'success')
+        hideError('regNameError')
+      } else {
+        setInputState('regName', '')
+        hideError('regNameError')
+      }
+    })
+
+    document.getElementById('regEmail').addEventListener('blur', function() {
+      const email = this.value.trim()
+      if (email && !validateEmail(email)) {
+        setInputState('regEmail', 'error')
+        showError('regEmailError', 'Email inválido')
+      } else if (email) {
+        setInputState('regEmail', 'success')
+        hideError('regEmailError')
+      } else {
+        setInputState('regEmail', '')
+        hideError('regEmailError')
+      }
+    })
+
+    document.getElementById('regPassword').addEventListener('blur', function() {
+      const password = this.value
+      if (password && password.length < 6) {
+        setInputState('regPassword', 'error')
+        showError('regPasswordError', 'Senha deve ter pelo menos 6 caracteres')
+      } else if (password) {
+        setInputState('regPassword', 'success')
+        hideError('regPasswordError')
+      } else {
+        setInputState('regPassword', '')
+        hideError('regPasswordError')
+      }
+    })
+
+    // Permitir Enter para submeter
+    document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        doLogin()
+      }
+    })
+
+    document.getElementById('regPassword').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        doRegister()
+      }
+    })
+
+    async function doLogin() {
+      const email = document.getElementById('loginEmail').value.trim()
+      const password = document.getElementById('loginPassword').value
+      
+      // Validação
+      let isValid = true
+      hideError('loginError')
+      
+      if (!email || !validateEmail(email)) {
+        setInputState('loginEmail', 'error')
+        showError('loginEmailError', 'Email inválido')
+        isValid = false
+      } else {
+        setInputState('loginEmail', 'success')
+        hideError('loginEmailError')
+      }
+      
+      if (!password) {
+        setInputState('loginPassword', 'error')
+        showError('loginPasswordError', 'Senha é obrigatória')
+        isValid = false
+      } else {
+        setInputState('loginPassword', 'success')
+        hideError('loginPasswordError')
+      }
+      
+      if (!isValid) return
+      
+      setButtonLoading('loginBtn', true)
+      hideError('loginError')
+      
+      try {
+        const r = await fetch(apiBase + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        })
+        const j = await r.json()
+        
+        if (j.token) {
+          localStorage.setItem('token', j.token)
+          localStorage.setItem('userEmail', j.email)
+          
+          setButtonSuccess('loginBtn', '✓ Login realizado!')
+          document.getElementById('loginSuccess').classList.add('show')
+          
+          setTimeout(() => {
+            window.location.href = './site.html'
+          }, 1500)
+        } else {
+          setButtonLoading('loginBtn', false)
+          resetButton('loginBtn', 'Entrar')
+          showError('loginError', j.error === 'credenciais_invalidas' ? 'Credenciais inválidas' : 'Erro ao fazer login')
+          setInputState('loginPassword', 'error')
+        }
+      } catch (e) {
+        setButtonLoading('loginBtn', false)
+        resetButton('loginBtn', 'Entrar')
+        showError('loginError', 'Erro de conexão. Tente novamente.')
+      }
+    }
+
+    async function doRegister() {
+      const name = document.getElementById('regName').value.trim()
+      const email = document.getElementById('regEmail').value.trim()
+      const password = document.getElementById('regPassword').value
+      
+      // Validação
+      let isValid = true
+      hideError('registerError')
+      
+      if (!name || name.length < 3) {
+        setInputState('regName', 'error')
+        showError('regNameError', 'Nome deve ter pelo menos 3 caracteres')
+        isValid = false
+      } else {
+        setInputState('regName', 'success')
+        hideError('regNameError')
+      }
+      
+      if (!email || !validateEmail(email)) {
+        setInputState('regEmail', 'error')
+        showError('regEmailError', 'Email inválido')
+        isValid = false
+      } else {
+        setInputState('regEmail', 'success')
+        hideError('regEmailError')
+      }
+      
+      if (!password || password.length < 6) {
+        setInputState('regPassword', 'error')
+        showError('regPasswordError', 'Senha deve ter pelo menos 6 caracteres')
+        isValid = false
+      } else {
+        setInputState('regPassword', 'success')
+        hideError('regPasswordError')
+      }
+      
+      if (!isValid) return
+      
+      setButtonLoading('registerBtn', true)
+      hideError('registerError')
+      
+      try {
+        const r = await fetch(apiBase + '/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        })
+        const j = await r.json()
+        
+        if (j.token) {
+          localStorage.setItem('token', j.token)
+          localStorage.setItem('userEmail', j.email)
+          
+          setButtonSuccess('registerBtn', '✓ Cadastro realizado!')
+          document.getElementById('registerSuccess').classList.add('show')
+          
+          setTimeout(() => {
+            window.location.href = './site.html'
+          }, 1500)
+        } else {
+          setButtonLoading('registerBtn', false)
+          resetButton('registerBtn', 'Criar Conta')
+          showError('registerError', j.error === 'email_existente' ? 'Este email já está cadastrado' : 'Erro ao cadastrar')
+          if (j.error === 'email_existente') {
+            setInputState('regEmail', 'error')
+          }
+        }
+      } catch (e) {
+        setButtonLoading('registerBtn', false)
+        resetButton('registerBtn', 'Criar Conta')
+        showError('registerError', 'Erro de conexão. Tente novamente.')
+      }
+    }
+  </script>
+</body>
+</html>
